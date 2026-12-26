@@ -1,6 +1,6 @@
 {
   "name": "k-dialog",
-  "version": "1.0.108",
+  "version": "1.0.109",
   "description": "k-dialog\r ========",
   "main": "index.cjs",
   "dependencies": {

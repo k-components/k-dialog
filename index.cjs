@@ -28,6 +28,7 @@ module.exports = (Dialog = (function () {
 			this.removeWindowEventListeners = this.removeWindowEventListeners.bind(this);
 			this.addWindowEventListeners = this.addWindowEventListeners.bind(this);
 			this.zoomMousewheel = this.zoomMousewheel.bind(this);
+			this.windowPopup = null;
 		}
 
 		static initClass() {
@@ -99,63 +100,20 @@ module.exports = (Dialog = (function () {
 		}
 
 		removeWindowEventListeners() {
-			// Remove from window
-			window.removeEventListener('popstate', this.backbuttonpressed, true);
-			window.removeEventListener('keydown', this.keydown, true);
-
-			// Remove from stack
-			if (window.kDialogStack) {
-				const index = window.kDialogStack.findIndex(listeners => listeners.keydown == this.keydown)
-				// console.log('removeWindowEventListeners', this, { index }, window.kDialogStack)
-
-				if (index != -1) {
-					window.kDialogStack.splice(index, 1);
-				}
+			if (this.windowPopup) {
+				util.removeWindowPopup(this.windowPopup);
+				this.windowPopup = null;
 			}
-
-			// util.removeEventFromWindow('popstate', this.backbuttonpressed)
-			// util.removeEventFromWindow('keydown', this.keydown)
 		}
 
 		// Keep the order of the events on DOM the same as the dialogs are on the screen
 		addWindowEventListeners() {
-			// util.addEventToWindow('popstate', this.backbuttonpressed)
-			// util.addEventToWindow('keydown', this.keydown)
-			// return;
-
-			window.kDialogStack = window.kDialogStack || [];
-
-			// See if we already are in the stack - if so, don't attach again
-			const found = window.kDialogStack.find(listeners => listeners.keydown == this.keydown);
-			// console.log('addWindowEventListeners this', this);
-			// console.log('addWindowEventListeners found', { found }, window.kDialogStack);
-			// console.log('this.backbuttonpressed',  this.backbuttonpressed);
-			// console.log('this.keydown',  this.keydown);
-
-			if (found) {
+			if (this.windowPopup) {
 				return;
 			}
-
-			// First detach the listeners from window
-			window.kDialogStack.forEach(listeners => {
-				window.removeEventListener('popstate', listeners.popstate, true);
-				window.removeEventListener('keydown', listeners.keydown, true);
-			});
-
-			// Add our listener to the window so it fires first
-			window.addEventListener('popstate', this.backbuttonpressed, true);
-			window.addEventListener('keydown', this.keydown, true);
-
-			// Add the rest of the listeners to the window
-			window.kDialogStack.forEach(listeners => {
-				window.addEventListener('popstate', listeners.popstate, true);
-				window.addEventListener('keydown', listeners.keydown, true);
-			});
-
-			// Add our listener to stack (as first, so that the order on the stack and window are the same)
-			window.kDialogStack.unshift({
-				popstate: this.backbuttonpressed,
-				keydown: this.keydown
+			this.windowPopup = util.pushWindowPopup({
+				onPopstate: this.backbuttonpressed,
+				onKeydown: this.keydown
 			});
 		}
 
